@@ -22,8 +22,8 @@ high in the sky, the lightest-looking cloud there is.
 
 The name carries three things at once:
 
-- **Cloud** — my name Cyun contains the character for cloud, and *cirrus* is a cloud.
-- **C** — the same initial as my handle, *Cyun*.
+- **Cloud** — cirrus is one of the shapes a cloud takes.
+- **C** — the same initial as the handle *Cyun*.
 - **Light** — cirrus is the thinnest cloud up there, which is what this framework wants to be:
   a thin, readable layer instead of a heavy stack.
 
