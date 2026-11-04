@@ -1,0 +1,21 @@
+# build
+build/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# macOS / Windows noise
+.DS_Store
+Thumbs.db
