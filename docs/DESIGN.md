@@ -1,111 +1,116 @@
 # Design
 
-这份文档记录 **为什么这么写**，比代码本身更重要。
+**English** | [简体中文](DESIGN.zh-CN.md)
 
-目标是让一个 C++ 音视频方向的人，在半小时内看懂整个框架的结构和取舍。
+This document records **why the code looks like this**, which matters more than the code itself.
+
+The goal: someone working on C++ audio/video should be able to understand the whole
+structure and its trade-offs in half an hour.
 
 ---
 
-## 1. 为什么先做线性管线，不做图
+## 1. Why a linear pipeline before a graph
 
-GStreamer 的核心是一张图（pad 连接、bin 嵌套、动态 pad）。但图的复杂度在于：
+GStreamer's core is a graph (pad links, nested bins, dynamic pads). The complexity there is:
 
-- pad 的激活与协商顺序
-- 分支时 buffer 的复制（tee 的引用计数）
-- 环路与状态传播
+- pad activation and negotiation order
+- buffer copying when branching (tee's reference counting)
+- cycles and state propagation
 
-如果第一版就上图，会陷入"结构复杂但跑不起来"的困境。M1 选择一条直线：
+Starting with a graph usually ends in "structure is impressive, nothing runs". M1 picks a straight line:
 
 ```
 source → filter → ... → sink
 ```
 
-`Pipeline::run()` 就是一个循环：source 拉一帧、依次交给下游、直到没有数据。
+`Pipeline::run()` is one loop: pull a frame from the source, hand it downstream, stop when there is none.
 
-**代价**：M1 的表达能力只有线性链，做不了混流/分支。
-**收益**：第一天就能 `./cirrus-demo` 看到输出，后面每一层复杂度都有真实基线可对照。
+**Cost**: M1 can only express a linear chain — no mixing, no branching.
+**Benefit**: `./cirrus-demo` prints output on day one, and every later layer of complexity
+has a real baseline to compare against.
 
 ---
 
-## 2. Buffer 为什么用 `shared_ptr<vector<uint8_t>>`
+## 2. Why `shared_ptr<vector<uint8_t>>` for buffers
 
-三个选项：
+Three options:
 
-| 方案 | 问题 |
+| Option | Problem |
 |---|---|
-| 每帧 `vector` 拷贝 | 1080p RGB 一帧 ~6MB，跨 element 拷贝一次就是灾难 |
-| 裸指针 + 手写引用计数 | 能零拷贝，但容易漏释放，M2 上线程后更难查 |
-| `shared_ptr` | 零拷贝 + 自动释放，代价是一次原子操作 |
+| Copy a `vector` per frame | 1080p RGB is ~6 MB per frame; one copy per element is a disaster |
+| Raw pointer + hand-written refcount | Zero-copy, but leaks are easy and much harder to debug once threads arrive |
+| `shared_ptr` | Zero-copy + automatic release, at the cost of one atomic op |
 
-选第三种。传递时只传句柄（16 字节），像素数据始终只有一份。
+We take the third. Passing a buffer hands over a 16-byte handle; the pixel data exists once.
 
-M2 加线程后，这个语义直接支撑 `tee`：多个下游拿同一个 `shared_ptr`，
-谁读完谁释放，最后一个引用归零才真正回收。
-
----
-
-## 3. Caps 为什么先用"字符串字段"
-
-真正的 caps 是一个格式代数系统：范围（`width=[160,1920]`）、集合、结构体嵌套、
-fixate 规则……
-
-M1 只做 `mime + map<string,string>`，`intersect` 也只做"同名字段必须相等"。
-
-**理由**：协商的复杂度在于"何时协商、失败怎么办"，而不在于字段解析。
-先用最简模型把 `can_intersect / intersect` 的调用点铺好（source 的输出 caps、
-sink 的输入 caps），M3 换实现时调用方不用改。
-
-**已知局限**：`width=160` 和 `width=1920` 无法表达"范围"，只能逐个枚举。
+When M2 adds threads, this semantics directly supports `tee`: several downstream elements
+hold the same `shared_ptr`, and the memory is freed when the last reader drops it.
 
 ---
 
-## 4. 状态机为什么只有四个值
+## 3. Why caps are "string fields" for now
 
-`NULL → READY → PAUSED → PLAYING`，和 GStreamer 一致。
+A real caps system is an algebra: ranges (`width=[160,1920]`), sets, nested structures,
+fixate rules…
 
-但 M1 里状态只是标记，没有真正的语义：
+M1 only does `mime + map<string,string>`, and `intersect` only requires equal fields.
 
-- 全部 element 在 `run()` 前统一置为 PLAYING
-- 跑完统一置回 NULL
+**Reason**: the hard part of negotiation is *when* it happens and *what to do on failure*,
+not field parsing. The simplest model lets us put the call sites in place (source's output caps,
+sink's input caps); M3 can swap the implementation without touching callers.
 
-**真正的状态传播要等到 M2**：PAUSED 意味着"数据流停住但保留已分配的资源"，
-这需要每个 element 能阻塞在某个点上，也就是需要线程和条件变量。
-
-现在保留这套枚举，是为了让 M2 的改动落在实现里，而不是改接口。
-
----
-
-## 5. 为什么有 Registry
-
-没有它，`cirrus-inspect` 就得硬编码 element 列表，加一个 element 要改两处。
-
-Registry 把「名字 → 构造/描述/caps」集中起来，inspect 工具直接遍历。
-和 `gst-inspect-1.0` 的用途一样：**不跑管线也能看到能力**。
-
-M4 可以把注册改成宏/静态初始化，让 element 自己注册；M1 先显式注册，
-避免静态初始化顺序的坑。
+**Known limitation**: `width=160` and `width=1920` cannot express a range — only enumeration.
 
 ---
 
-## 6. 非目标（明确不做）
+## 4. Why only four states
 
-| 不做 | 原因 |
+`NULL → READY → PAUSED → PLAYING`, same as GStreamer.
+
+But in M1 the states are just a flag:
+
+- everything is set to PLAYING before `run()`
+- everything goes back to NULL after
+
+**Real propagation waits for M2**: PAUSED must mean "data flow stops but allocated resources stay",
+which requires each element to block at some point — i.e. threads and condition variables.
+
+The enum exists now so that M2 changes implementations, not interfaces.
+
+---
+
+## 5. Why a Registry
+
+Without it, `cirrus-inspect` would hard-code the element list, and adding an element means
+editing two places.
+
+The registry centralises "name → constructor / description / caps"; the tool just iterates it.
+Same purpose as `gst-inspect-1.0`: **see capabilities without running a pipeline**.
+
+M4 could switch to self-registration via macros or static initialisers; M1 registers explicitly
+to avoid static initialisation order problems.
+
+---
+
+## 6. Non-goals
+
+| Not doing | Why |
 |---|---|
-| 多媒体格式全家桶 | FFmpeg 已经做了，M3 只做一个解码 element 对接 |
-| 插件 ABI 稳定性 | 个人项目，先求可读性 |
-| 图形化编辑器 | 工具链不是核心问题 |
-| 平台抽象层（Windows/Linux/macOS 各写一套） | 标准 C++ 足够，性能关键处再特化 |
+| Full media format support | FFmpeg already does it; M3 adds exactly one decode element |
+| Stable plugin ABI | Personal project — readability first |
+| Graphical pipeline editor | Tooling is not the hard problem |
+| Platform abstraction layer per OS | Standard C++ is enough; specialise only where performance demands |
 
 ---
 
-## 7. M2 的方向
+## 7. Direction for M2
 
-按依赖顺序：
+In dependency order:
 
-1. **`queue` element**：一进一出，内部有界队列 + 独立线程，成为线程边界
-2. **`Clock`**：单调时钟 + base time，sink 按 PTS 等待
-3. **状态传播**：PAUSED 时 worker 阻塞，PLAYING 时唤醒
-4. **背压**：队列满时上游阻塞，而不是丢帧或无限涨
+1. **`queue` element** — bounded queue + worker thread, becomes the thread boundary
+2. **`Clock`** — monotonic clock + base time; sinks wait according to PTS
+3. **State propagation** — workers block in PAUSED, wake in PLAYING
+4. **Back-pressure** — when the queue is full, block upstream instead of dropping or growing forever
 
-这四步做完，`testpattern → queue → console` 就能以真实 30fps 的节奏输出，
-而不是瞬间跑完——这也是"框架"和"玩具"的分界线。
+After these four, `testpattern → queue → console` will output at a real 30 fps pace
+instead of finishing instantly — that is the line between a *framework* and a *toy*.

@@ -69,7 +69,7 @@ tools/
   cirrus-inspect 列出已注册的 element
 ```
 
-设计取舍写在 [docs/DESIGN.md](docs/DESIGN.md)。
+设计取舍写在 [docs/DESIGN.zh-CN.md](docs/DESIGN.zh-CN.md)（英文版在 [DESIGN.md](docs/DESIGN.md)）。
 
 ## 路线图
 
