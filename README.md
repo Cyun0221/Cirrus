@@ -1,5 +1,7 @@
 # Cirrus
 
+**English** | [简体中文](README.zh-CN.md)
+
 A small, readable media pipeline framework in C++20.
 
 > **Status: M1** — linear pipeline works (`testpattern → console`).
