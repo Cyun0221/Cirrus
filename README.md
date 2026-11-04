@@ -15,6 +15,18 @@ lines that you can read in an afternoon, with the design decisions written down.
 The goal is not to replace GStreamer — it is to make the core ideas
 (*buffers, caps, elements, pipelines*) small enough to understand and change.
 
+## About the name
+
+*Cirrus* (pronounced /ˈsɪr.əs/) is **cirrus cloud** — the thin, wispy ice-crystal cloud
+high in the sky, the lightest-looking cloud there is.
+
+The name carries three things at once:
+
+- **Cloud** — my name Cyun contains the character for cloud, and *cirrus* is a cloud.
+- **C** — the same initial as my handle, *Cyun*.
+- **Light** — cirrus is the thinnest cloud up there, which is what this framework wants to be:
+  a thin, readable layer instead of a heavy stack.
+
 ## Build
 
 Requires a C++20 compiler.
