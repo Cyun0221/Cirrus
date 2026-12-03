@@ -16,8 +16,8 @@ Cirrus 从零设计，采用 C++20，通过统一的公开接口和可选择的�
 长期目标是逐步覆盖 GStreamer 的大部分常用能力，并拓展现有方案未充分满足的场景。
 
 当前 M1 原型是迈向这一目标的第一个可运行增量。
-[项目愿景](docs/VISION.zh-CN.md) 记录已确认的长期方向与文档语言政策；具体架构
-和阶段计划将持续演进。
+[项目愿景](docs/VISION.zh-CN.md) 说明项目定位与实际用途；文档语言政策见
+[文档导航](docs/README.zh-CN.md)。
 
 ## 关于名字
 
@@ -85,7 +85,8 @@ tools/
   cirrus-inspect 列出已注册的 element
 ```
 
-设计取舍写在 [docs/DESIGN.zh-CN.md](docs/DESIGN.zh-CN.md)（英文版在 [DESIGN.md](docs/DESIGN.md)）。
+项目愿景、设计与贡献指南见[文档导航](docs/README.zh-CN.md)。
+[M1 设计说明](docs/architecture/m1-design.zh-CN.md)记录原型的设计取舍。
 
 ## 路线图
 

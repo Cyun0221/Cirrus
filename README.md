@@ -18,8 +18,8 @@ Its long-term goal is to cover most commonly used GStreamer capabilities and
 address scenarios that existing approaches do not adequately serve.
 
 The current M1 prototype is the first working increment toward that goal.
-The [project vision](docs/VISION.md) records the agreed long-term direction and
-documentation language policy; specific architecture and milestones will evolve.
+See the [project vision](docs/VISION.md) for positioning and practical purpose,
+and the [documentation index](docs/README.md) for the language policy.
 
 ## About the name
 
@@ -87,7 +87,9 @@ tools/
   cirrus-inspect lists registered elements
 ```
 
-Key decisions and the trade-offs behind them: [docs/DESIGN.md](docs/DESIGN.md).
+See the [documentation index](docs/README.md) for the project vision, design,
+and contribution guides. The [M1 design notes](docs/architecture/m1-design.md)
+explain the prototype's decisions and tradeoffs.
 
 ## Roadmap
 

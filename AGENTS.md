@@ -4,14 +4,14 @@
 
 Cirrus 是一个从轻量核心出发的现代 C++ 媒体框架。目前处于 M1 阶段，支持同步、线性管线；线程化、时钟调度和 caps 协商尚待实现。
 
-项目长期定位与文档语言政策见 [项目愿景](docs/VISION.zh-CN.md)。具体架构、阶段计划与宪章条款仍待讨论；当前原型的取舍不代表长期限制。
+项目定位与用途见 [项目愿景](docs/VISION.zh-CN.md)，文档语言政策见 [文档导航](docs/README.zh-CN.md)。具体架构、阶段计划与宪章条款仍待讨论；当前原型的取舍不代表长期限制。
 
 - `include/cirrus/`：caps、buffer、element、pipeline 和 registry 的公共头文件。
 - `src/`：框架核心实现。
 - `elements/`：内置组件实现，对应头文件位于 `include/cirrus/elements/`。
 - `tools/`：演示程序与 `cirrus-inspect` 查询工具。
 - `tests/test_main.cpp`：不依赖第三方框架的测试程序。
-- `docs/`：中英文设计说明；修改行为时同步更新相关文档。
+- `docs/`：愿景、架构、设计讨论与贡献规范，入口见 [文档导航](docs/README.zh-CN.md)；修改行为时同步更新相关文档。
 - `scripts/`：Windows 构建脚本。测试帧由代码生成，无需外部媒体素材。
 
 ## 构建、测试与本地运行
@@ -40,7 +40,9 @@ Windows 未安装 CMake 时，确保 PATH 中有 `g++`，运行 `./scripts/build
 
 ## 提交与 Pull Request 规范
 
-历史提交使用简短、祈使式标题，例如 `Normalize line endings`，尚无强制前缀约定。每次提交聚焦一个主题。PR 应说明行为变化、必要的设计取舍，以及验证命令和结果；有相关 issue 时附上链接。修改公共 API 或行为时，同步更新文档。
+新增提交使用 `type(scope): description`，范围可省略，描述使用简短的英文祈使句。主要类型包括 `feat`、`fix`、`chore` 和项目自定义的实验类型 `exp`；文档使用 `docs`，其他类型及示例见 [提交信息规范](docs/contributing/commits.zh-CN.md)。每次提交聚焦一个主题，无须重写历史提交。
+
+PR 应说明行为变化、必要的设计取舍，以及验证命令和结果；有相关 issue 时附上链接。修改公共 API 或行为时，同步更新文档。用于 squash 合并的 PR 标题遵循相同的提交格式。
 
 由 Codex 协助完成的提交，应在提交信息末尾空一行后添加以下共同作者署名，保留提交者为主要作者：
 

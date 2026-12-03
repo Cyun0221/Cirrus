@@ -1,9 +1,9 @@
 # Design
 
-**English** | [简体中文](DESIGN.zh-CN.md)
+**English** | [简体中文](m1-design.zh-CN.md)
 
 This document records M1 design choices and preliminary milestone directions.
-The [project vision](VISION.md) records the agreed long-term direction. The
+The [project vision](../VISION.md) records the agreed long-term direction. The
 non-goals and interface-preservation assumptions below describe the prototype's
 scope and may be revisited as the architecture evolves.
 
