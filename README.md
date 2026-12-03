@@ -2,18 +2,24 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A small, readable media pipeline framework in C++20.
+A modern C++ media framework for low-cost integration and modular frame pipelines.
 
 > **Status: M1** — linear pipeline works (`testpattern → console`).
 > Threads, caps negotiation and codecs are on the roadmap.
 
 ## Why
 
-GStreamer is 20 years old and a million lines. This is the opposite: a few thousand
-lines that you can read in an afternoon, with the design decisions written down.
+Cirrus is designed from the ground up in C++20. Consistent public interfaces and
+optional modules help applications get media frames flowing quickly, with low
+adoption, build, configuration, and runtime costs. Applications should, as far as
+practical, bear only the dependencies and costs of their selected capabilities.
 
-The goal is not to replace GStreamer — it is to make the core ideas
-(*buffers, caps, elements, pipelines*) small enough to understand and change.
+Its long-term goal is to cover most commonly used GStreamer capabilities and
+address scenarios that existing approaches do not adequately serve.
+
+The current M1 prototype is the first working increment toward that goal.
+The [project vision](docs/VISION.md) records the agreed long-term direction and
+documentation language policy; specific architecture and milestones will evolve.
 
 ## About the name
 
