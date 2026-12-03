@@ -35,7 +35,7 @@ The name carries three things at once:
 
 ## Build
 
-Requires a C++20 compiler.
+Requires a C++20 compiler. CMake 3.16 or newer is recommended.
 
 **CMake (recommended)**
 
@@ -45,10 +45,15 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
+With a multi-configuration generator, build with `--config Release` and run
+CTest with `-C Release`. Generated executables are usually under
+`build/Release/`.
+
 **Windows without CMake** (uses `g++` from PATH)
 
 ```powershell
 .\scripts\build-local.ps1
+.\build\cirrus-tests.exe
 ```
 
 ## Run
@@ -63,12 +68,27 @@ ctest --test-dir build --output-on-failure
 
 ```
 [bus] pipeline: PLAYING
-frame   1  pts=   0.0 ms  bytes=19200  caps=video/x-raw,format=GRAY8,height=120,width=160,framerate=30/1
+frame   1  pts=   0.0 ms  bytes=19200  caps=video/x-raw,format=GRAY8,framerate=30/1,height=120,width=160
 ...
 [bus] pipeline: EOS after 5 frames
 ```
 
-## Design
+## Current scope
+
+M1 is a synchronous, linear-pipeline prototype:
+
+- Buffers share their pixel memory through `std::shared_ptr`.
+- Elements have source, filter, or sink roles.
+- Caps use a minimal `mime + string fields` model without ranges or fixation.
+- One source is pulled at a time; threads, queues, clocks, error propagation,
+  branching, seeking, and codec integration are not implemented yet.
+
+The prototype is intended to establish a small working baseline, not to claim
+production readiness or feature parity with mature media frameworks. See the
+[media pipeline discussion](docs/discussions/2026-12-03-media-pipeline.zh-CN.md)
+for the capabilities currently being explored.
+
+## Repository layout
 
 ```
 include/cirrus/
@@ -85,6 +105,10 @@ elements/
 tools/
   demo           the smallest end-to-end example
   cirrus-inspect lists registered elements
+
+src/             framework implementation
+tests/           dependency-free test program
+docs/            vision, architecture, discussions, and contribution guides
 ```
 
 See the [documentation index](docs/README.md) for the project vision, design,
@@ -92,6 +116,9 @@ and contribution guides. The [M1 design notes](docs/architecture/m1-design.md)
 explain the prototype's decisions and tradeoffs.
 
 ## Roadmap
+
+The following M1–M4 outline is preliminary and may change after validating a
+real media pipeline use case.
 
 | Milestone | Content |
 |---|---|

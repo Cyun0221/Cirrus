@@ -33,7 +33,7 @@ Cirrus 从零设计，采用 C++20，通过统一的公开接口和可选择的�
 
 ## 构建
 
-需要一个支持 C++20 的编译器。
+需要一个支持 C++20 的编译器，推荐使用 CMake 3.16 或更新版本。
 
 **CMake（推荐）**
 
@@ -43,10 +43,14 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
+使用多配置生成器时，构建需加 `--config Release`，运行 CTest 需加 `-C Release`。
+生成的可执行文件通常位于 `build/Release/`。
+
 **Windows 且没有 CMake**（用 PATH 里的 `g++`）
 
 ```powershell
 .\scripts\build-local.ps1
+.\build\cirrus-tests.exe
 ```
 
 ## 运行
@@ -61,12 +65,26 @@ ctest --test-dir build --output-on-failure
 
 ```
 [bus] pipeline: PLAYING
-frame   1  pts=   0.0 ms  bytes=19200  caps=video/x-raw,format=GRAY8,height=120,width=160,framerate=30/1
+frame   1  pts=   0.0 ms  bytes=19200  caps=video/x-raw,format=GRAY8,framerate=30/1,height=120,width=160
 ...
 [bus] pipeline: EOS after 5 frames
 ```
 
-## 结构
+## 当前范围
+
+M1 是一个同步、线性的原型管线：
+
+- Buffer 通过 `std::shared_ptr` 共享像素内存。
+- Element 分为 source、filter 和 sink 三种角色。
+- Caps 使用最小的 `mime + 字符串字段` 模型，暂不支持范围和 fixate。
+- 管线一次从一个 source 拉取数据；线程、队列、时钟、错误传播、分支、
+  seek 和编解码器集成尚未实现。
+
+这个原型用于建立最小可运行基线，不表示已达到生产可用状态，也不声称与成熟
+媒体框架具备同等能力。当前探索方向见
+[媒体链路讨论](docs/discussions/2026-12-03-media-pipeline.zh-CN.md)。
+
+## 仓库结构
 
 ```
 include/cirrus/
@@ -83,12 +101,18 @@ elements/
 tools/
   demo           最小的端到端示例
   cirrus-inspect 列出已注册的 element
+
+src/             框架实现
+tests/           不依赖第三方框架的测试程序
+docs/            愿景、架构、讨论与贡献规范
 ```
 
 项目愿景、设计与贡献指南见[文档导航](docs/README.zh-CN.md)。
 [M1 设计说明](docs/architecture/m1-design.zh-CN.md)记录原型的设计取舍。
 
 ## 路线图
+
+以下 M1–M4 概览属于初步计划，可能根据真实媒体链路的验证结果调整。
 
 | 阶段 | 内容 |
 |---|---|
