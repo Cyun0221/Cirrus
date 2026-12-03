@@ -66,6 +66,96 @@ NV12 是具体的 YUV 布局，需要在不同层次描述，避免简单地混�
 - 慢节点、失败和主动停止时，是否能正确退出并释放资源？
 - 能否通过探针快速定位帧停留的位置和耗时？
 
+## 可替换的处理后端与转换节点
+
+同一条处理链路可以考虑接入 CPU 软件实现、NVIDIA 或 Ascend 等后端。应用尽量
+复用链路组织和管理逻辑，按部署环境选择具体实现。各后端支持的编解码格式、
+处理能力和参数，仍须按设备型号与 SDK 核实，不能假定它们完全等价。
+
+统一接口需要表达共同行为，也要暴露能力、内存和执行方式的真实差异。更换后端
+可能引入格式转换、数据搬运或同步成本，不能仅更换名称便宣称无成本切换。
+
+转换节点可以衔接不同的数据要求，需要区分：
+
+- 像素格式转换，例如 NV12 转 RGB。
+- 内存布局转换，例如 stride 对齐或平面重排。
+- 内存搬运，例如主机内存上传到设备。
+- 压缩数据表示转换，例如 H.264 Annex B 与长度前缀表示之间的转换。
+
+显式插入转换节点是一个可讨论的起点，便于理解成本和定位问题。是否允许自动
+插入、如何展示实际转换路径，尚未确定。解码、编码和缩放保留各自的处理语义，
+无需全部合并为一个万能转换节点。
+
+## 核心是编排与运行管理
+
+讨论进一步聚焦到：Cirrus 核心组织和管理媒体数据流，编解码、缩放、预处理等
+能力通过可选模块接入。这里的编排包含连接、调度、资源协调和运行观测。
+
+从零实现编解码器，与调用已有编解码接口，是不同层次的工作。现成接口封装了
+算法，但调用者仍需要处理缓冲、异步完成、资源复用和排空等边界。将这些接口
+组织成固定链路可以直接实现；让多种链路和后端可复用、可组合且可靠运行，才是
+框架需要承担的工程工作。
+
+## 编排可靠性作为候选重点
+
+可靠性可以从以下具体行为定义，而不是笼统承诺稳定：
+
+| 情况 | 希望明确的行为 |
+|---|---|
+| 下游持续变慢 | 缓冲有界，按约定阻塞或丢帧，资源增长可控 |
+| 部分节点初始化失败 | 清理已创建的资源，报告失败位置和原因 |
+| 节点运行报错 | 错误可传播，相关节点按策略停止 |
+| 用户取消 | 协调唤醒和退出，避免释放仍在使用的内存 |
+| 正常输入结束 | 排空需保留的数据后，再报告链路完成 |
+| 数据或内存不兼容 | 尽早拒绝连接，或明确要求转换 |
+| 链路阻塞 | 提供可定位的错误、队列和耗时信息 |
+
+资源可预测性也是可靠性的一部分。故障检测、取消、恢复和隔离需要分别定义。
+第三方 SDK 永久阻塞、设备失效或进程崩溃，可能超出进程内框架的恢复能力；
+检测到超时不意味着能够安全强制终止，进程隔离也属于另一个层次的能力。
+
+慢节点、分配失败、运行异常和处理中停止，可以作为后续故障注入验证场景。
+这些是候选目标，具体保证、策略与测试标准仍需制定。
+
+## GStreamer 已有的工作与尚未证明的差异
+
+GStreamer 已经在媒体编排和可靠运行方面提供大量机制，包括端口与格式协商、
+内存分配协商、缓冲池、线程与背压、探针、状态转换、EOS、Flush 和错误消息。
+QoS 用于反馈实时处理问题，可选 watchdog 可以检测数据流超时。
+
+这些机制需要插件和应用正确配合；错误上报或超时检测本身不等于自动恢复。
+GStreamer 的复杂性同时包含历史演进因素与媒体系统本身的复杂性，不能简单
+认为从零开始就能消除后者。
+
+因此，存在真实需求，并不能直接证明新建框架具有使用优势。Cirrus 目前尚未
+证明自己比 GStreamer 更轻、更简单或更可靠。Greenfield 提供从零开始的条件，
+具体优势仍须通过实际场景检验。
+
+作为长期技术项目，设计与实现本身可以形成学习和积累价值；若希望其他开发者
+采用，则需要展示某个场景下可衡量的接入或运行收益。
+
+一个可讨论的验证方案是：选择熟悉且能持续验证的平台，以相同的处理后端、
+输入、参数和输出要求，分别直接调用 SDK、使用 GStreamer、使用 Cirrus 完成
+`dec → resize → enc`。比较时应计入模块适配成本，不能把 SDK 或后端差异算作
+框架优势，也不能用功能不完整的原型与完整方案直接比较。
+
+可比较接入代码、依赖与构建步骤、复制和资源开销、停止与错误处理，以及诊断
+阻塞问题的过程。如果没有减少实际工作，应调整方向；出现明确收益后，再围绕
+该收益演进。当前更需要一个选择 Cirrus 的具体实例，而非继续扩大功能清单。
+
+### 相关资料
+
+- [GStreamer 格式协商](https://gstreamer.freedesktop.org/documentation/plugin-development/advanced/negotiation.html)
+- [GStreamer 内存管理](https://gstreamer.freedesktop.org/documentation/plugin-development/advanced/allocation.html)
+- [GStreamer 队列与背压](https://gstreamer.freedesktop.org/documentation/coreelements/queue.html)
+- [GStreamer 探针与管线操作](https://gstreamer.freedesktop.org/documentation/application-development/advanced/pipeline-manipulation.html)
+- [GStreamer 状态转换](https://gstreamer.freedesktop.org/documentation/additional/design/states.html)
+- [GStreamer EOS 与 Flush](https://gstreamer.freedesktop.org/documentation/additional/design/events.html)
+- [GStreamer 错误消息总线](https://gstreamer.freedesktop.org/documentation/application-development/basics/bus.html)
+- [GStreamer QoS](https://gstreamer.freedesktop.org/documentation/plugin-development/advanced/qos.html)
+- [GStreamer watchdog](https://gstreamer.freedesktop.org/documentation/debugutilsbad/watchdog.html)
+- [NVIDIA 编码接口与资源管理](https://docs.nvidia.com/video-technologies/video-codec-sdk/13.1/nvenc-video-encoder-api-prog-guide/index.html)
+
 ## 接下来需要讨论
 
 1. 第一条验证链路采用哪些真实组件，优先在哪个平台运行？
@@ -74,5 +164,7 @@ NV12 是具体的 YUV 布局，需要在不同层次描述，避免简单地混�
 4. 数据格式与内存兼容性在何时检查，转换由应用显式选择还是允许自动插入？
 5. 探针先提供只读观测，还是也允许拦截、修改和丢弃数据？
 6. 哪些机制进入核心，哪些能力作为可选模块接入？
+7. 编排可靠性的保证边界是什么，如何通过故障注入验证？
+8. 如何设计公平、可复现的对照，实现一个值得选择 Cirrus 的具体场景？
 
 这些问题用于推动后续设计，不构成已采纳的架构决策或交付计划。
