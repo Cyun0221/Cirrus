@@ -1,37 +1,37 @@
 # Cirrus
 
-**简体中文** | [English](README.en.md)
+**English** | [简体中文](README.zh-CN.md)
 
-一个小而好读的 C++20 媒体管线框架。
+A small, readable media pipeline framework in C++20.
 
-> **状态：M1** —— 线性管线已跑通（`testpattern → console`）。
-> 线程化、caps 协商、编解码都在路线图里。
+> **Status: M1** — linear pipeline works (`testpattern → console`).
+> Threads, caps negotiation and codecs are on the roadmap.
 
-## 为什么做这个
+## Why
 
-GStreamer 有二十年历史、上百万行代码。这个项目正好相反：几千行，
-一个下午就能读完，而且每个设计决定都写了原因。
+GStreamer is 20 years old and a million lines. This is the opposite: a few thousand
+lines that you can read in an afternoon, with the design decisions written down.
 
-目标不是取代 GStreamer，而是把核心概念（**buffer、caps、element、pipeline**）
-缩小到能看懂、能改动的程度。
+The goal is not to replace GStreamer — it is to make the core ideas
+(*buffers, caps, elements, pipelines*) small enough to understand and change.
 
-## 关于名字
+## About the name
 
-*Cirrus*（读作 /ˈsɪr.əs/）是**卷云**——高空那种丝缕状的薄云，由冰晶组成，
-是天空里看起来最轻的一种云。
+*Cirrus* (pronounced /ˈsɪr.əs/) is **cirrus cloud** — the thin, wispy ice-crystal cloud
+high in the sky, the lightest-looking cloud there is.
 
-这个名字同时装了三件事：
+The name carries three things at once:
 
-- **云**：cirrus 本身就是云的一种形态。
-- **C**：和 ID *Cyun* 同一个首字母。
-- **轻**：卷云是天上最薄的云，这也是这个框架想成为的样子——
-  一层薄薄的东西，而不是一套沉重的栈。
+- **Cloud** — cirrus is one of the shapes a cloud takes.
+- **C** — the same initial as the handle *Cyun*.
+- **Light** — cirrus is the thinnest cloud up there, which is what this framework wants to be:
+  a thin, readable layer instead of a heavy stack.
 
-## 构建
+## Build
 
-需要一个支持 C++20 的编译器。
+Requires a C++20 compiler.
 
-**CMake（推荐）**
+**CMake (recommended)**
 
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -39,21 +39,21 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-**Windows 且没有 CMake**（用 PATH 里的 `g++`）
+**Windows without CMake** (uses `g++` from PATH)
 
 ```powershell
 .\scripts\build-local.ps1
 ```
 
-## 运行
+## Run
 
 ```bash
-./build/cirrus-demo      # testpattern -> console，5 帧
-./build/cirrus-tests     # 单元测试
-./build/cirrus-inspect   # 列出所有 element 和它们的 caps
+./build/cirrus-demo      # testpattern -> console, 5 frames
+./build/cirrus-tests     # unit tests
+./build/cirrus-inspect   # list elements and their caps
 ```
 
-`cirrus-demo` 的输出：
+`cirrus-demo` output:
 
 ```
 [bus] pipeline: PLAYING
@@ -62,36 +62,36 @@ frame   1  pts=   0.0 ms  bytes=19200  caps=video/x-raw,format=GRAY8,height=120,
 [bus] pipeline: EOS after 5 frames
 ```
 
-## 结构
+## Design
 
 ```
 include/cirrus/
-  caps.hpp       格式描述 + 求交集
-  buffer.hpp     一帧数据，像素内存共享
-  element.hpp    基类，三种角色：source / filter / sink
-  pipeline.hpp   线性链，驱动"拉取—处理"循环
-  registry.hpp   element 查表（cirrus-inspect 用）
+  caps.hpp       format description + intersect
+  buffer.hpp     one frame, shared pixel memory
+  element.hpp    base class, roles: source / filter / sink
+  pipeline.hpp   linear chain, drives the pull-process loop
+  registry.hpp   element lookup (used by cirrus-inspect)
 
 elements/
-  testpattern    合成源，不依赖任何外部素材
-  console_sink   调试汇
+  testpattern    synthetic source, no external assets
+  console_sink   debug sink
 
 tools/
-  demo           最小的端到端示例
-  cirrus-inspect 列出已注册的 element
+  demo           the smallest end-to-end example
+  cirrus-inspect lists registered elements
 ```
 
-设计取舍写在 [docs/DESIGN.zh-CN.md](docs/DESIGN.zh-CN.md)（英文版在 [DESIGN.md](docs/DESIGN.md)）。
+Key decisions and the trade-offs behind them: [docs/DESIGN.md](docs/DESIGN.md).
 
-## 路线图
+## Roadmap
 
-| 阶段 | 内容 |
+| Milestone | Content |
 |---|---|
-| **M1** ✅ | caps / buffer / element / pipeline，线性链路 |
-| M2 | 线程化（`queue`）、时钟、按 PTS 输出、逐 element 状态 |
-| M3 | caps 协商（`fixate`）、`convert`、FFmpeg 解码 element |
-| M4 | `tee` 分支、EOS/seek、`cirrus-inspect`、文档补全 |
+| **M1** ✅ | caps / buffer / element / pipeline, linear chain |
+| M2 | threads (`queue`), clock, PTS pacing, per-element state |
+| M3 | caps negotiation (`fixate`), `convert`, FFmpeg decode element |
+| M4 | `tee` branches, EOS/seek, `cirrus-inspect`, docs polish |
 
-## 许可
+## License
 
 MIT

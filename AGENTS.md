@@ -39,3 +39,9 @@ Windows 未安装 CMake 时，确保 PATH 中有 `g++`，运行 `./scripts/build
 ## 提交与 Pull Request 规范
 
 历史提交使用简短、祈使式标题，例如 `Normalize line endings`，尚无强制前缀约定。每次提交聚焦一个主题。PR 应说明行为变化、必要的设计取舍，以及验证命令和结果；有相关 issue 时附上链接。修改公共 API 或行为时，同步更新文档。
+
+由 Codex 协助完成的提交，应在提交信息末尾空一行后添加以下共同作者署名，保留提交者为主要作者：
+
+```text
+Co-authored-by: Codex <noreply@openai.com>
+```
