@@ -12,6 +12,7 @@
 | [constitution/](constitution/README.zh-CN.md) | 长期坚持什么？ | 项目原则、取舍与修订规则 |
 | [architecture/](architecture/README.zh-CN.md) | 现在怎样工作？ | 当前结构、契约与关键机制 |
 | [decisions/](decisions/README.zh-CN.md) | 为什么这样选择？ | 重要架构决策及其理由（ADR） |
+| [discussions/](discussions/README.md) | 有哪些思考与开放问题？ | 随想、场景探索与讨论记录，可使用中文 |
 | [proposals/](proposals/README.zh-CN.md) | 哪些变化正在讨论？ | 设计提案、备选方案与讨论点（RFC） |
 | [roadmap/](roadmap/README.zh-CN.md) | 下一步做什么？ | 优先级、阶段目标与验收标准 |
 | [guides/](guides/README.zh-CN.md) | 怎样使用？ | 入门、集成、扩展与调试 |

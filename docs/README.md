@@ -13,6 +13,7 @@ explore the documentation below as needed.
 | [constitution/](constitution/README.md) | What principles must endure? | Project principles, tradeoffs, and amendment rules |
 | [architecture/](architecture/README.md) | How does it work today? | Current structure, contracts, and mechanisms |
 | [decisions/](decisions/README.md) | Why was a choice made? | Architecture decision records (ADRs) |
+| [discussions/](discussions/README.md) | What ideas and questions are being explored? | Informal notes and discussion records; Chinese is welcome |
 | [proposals/](proposals/README.md) | What change is being considered? | Requests for comments (RFCs) and alternatives |
 | [roadmap/](roadmap/README.md) | What should happen next? | Priorities, milestones, and acceptance criteria |
 | [guides/](guides/README.md) | How do I use it? | Getting started, integration, extension, and debugging |
